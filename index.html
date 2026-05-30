@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Team Help - Secure Terminal</title>
+    <!-- FontAwesome Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #050811;
+            --card-bg: rgba(10, 17, 33, 0.85);
+            --primary-glow: #00ffcc;
+            --accent-glow: #ff3366;
+            --secondary-glow: #0077ff;
+            --text-color: #ffffff;
+            --text-muted: #7e8e9f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #0a1424 0%, #050811 100%);
+        }
+
+        /* --- LOGIN SCREEN --- */
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 204, 0.15);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 255, 204, 0.05);
+            text-align: center;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        .login-container i.lock-icon {
+            font-size: 3.5rem;
+            color: var(--primary-glow);
+            text-shadow: 0 0 15px var(--primary-glow);
+            margin-bottom: 15px;
+        }
+
+        .login-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            color: #fff;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--secondary-glow), var(--primary-glow));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: scale(1.02);
+        }
+
+        .error-msg {
+            color: var(--accent-glow);
+            margin-top: 15px;
+            font-size: 1rem;
+            display: none;
+        }
+
+        /* --- MAIN DASHBOARD (HIDDEN BY DEFAULT) --- */
+        .dashboard {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            border-radius: 24px;
+            padding: 25px 20px;
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.1);
+            backdrop-filter: blur(12px);
+            text-align: center;
+            margin: 20px;
+            display: none; /* Dynamic control via JS */
+        }
+
+        .brand-header {
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            color: var(--primary-glow);
+            text-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .brand-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* CONNECTED STATUS WITH BRANDING */
+        .status-panel {
+            background: rgba(0, 255, 204, 0.03);
+            border: 1px solid rgba(0, 255, 204, 0.15);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary-glow);
+            box-shadow: inset 0 0 10px rgba(0, 255, 204, 0.05);
+        }
+
+        .status-title {
+            font-size: 1.15rem;
+            color: var(--primary-glow);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .status-blink {
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-glow);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-glow);
+            animation: blink 1s infinite;
+        }
+
+        /* Phone Hack Target Grid */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 14px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            text-align: left;
+            position: relative;
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            background: rgba(0, 255, 204, 0.04);
+            border-color: var(--primary-glow);
+        }
+
+        .info-card i {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .info-card h3 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-card p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Card Custom Colors */
+        .fb i { color: #1877f2; }
+        .wa i { color: #25d366; }
+        .imo i { color: #00a0e9; }
+        .system i { color: #ffaa00; }
+        .critical i { color: #ff3366; }
+
+        /* --- INTERACTIVE ACTION MODAL (POP-UP) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 5, 10, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: #0d1527;
+            border: 2px solid var(--accent-glow);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 51, 102, 0.2);
+            transform: scale(0.8);
+            transition: 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-box i.warn-icon {
+            font-size: 3rem;
+            color: var(--accent-glow);
+            margin-bottom: 15px;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        .modal-box h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .modal-box p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        .modal-box .highlight-ip {
+            color: var(--primary-glow);
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .close-btn {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--accent-glow);
+            border-color: var(--accent-glow);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SECTION 1: SECURITY GATEWAY (LOGIN) -->
+    <div class="login-container" id="loginScreen">
+        <i class="fas fa-lock-open lock-icon"></i>
+        <h2 class="login-title">Security Gateway</h2>
+        
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="username" placeholder="User ID">
+        </div>
+        
+        <div class="input-group">
+            <i class="fas fa-key"></i>
+            <input type="password" id="password" placeholder="Password">
+        </div>
+
+        <button class="login-btn" onclick="validateLogin()">Access Terminal</button>
+        <div class="error-msg" id="errorMsg">Invalid Credentials! Access Denied.</div>
+    </div>
+
+
+    <!-- SECTION 2: DEVICE SIMULATOR DASHBOARD -->
+    <div class="dashboard" id="mainDashboard">
+        <!-- Brand Signature -->
+        <div class="brand-header">
+            <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+            <h1 class="brand-name">Cyber Team Help</h1>
+        </div>
+
+        <!-- Connection Flag Updated with Branding -->
+        <div class="status-panel">
+            <div class="status-title">
+                <div class="status-blink"></div>
+                Connected to Cyber Team Help Server
+            </div>
+        </div>
+
+        <!-- Comprehensive Target Device Grid -->
+        <div class="grid-container">
+            
+            <!-- FB -->
+            <div class="info-card fb" onclick="openActionModal()">
+                <i class="fab fa-facebook"></i>
+                <h3>Facebook Profile</h3>
+                <p>প্রতিবাদী বাংলা</p>
+            </div>
+
+            <!-- WA -->
+            <div class="info-card wa" onclick="openActionModal()">
+                <i class="fab fa-whatsapp"></i>
+                <h3>WhatsApp Profile</h3>
+                <p>+971522997946</p>
+            </div>
+
+            <!-- IMO -->
+            <div class="info-card imo" onclick="openActionModal()">
+                <i class="fas fa-comments"></i>
+                <h3>IMO Account</h3>
+                <p>971563970064</p>
+            </div>
+
+            <!-- GALLERY -->
+            <div class="info-card system" onclick="openActionModal()">
+                <i class="fas fa-images"></i>
+                <h3>Media Gallery</h3>
+                <p>2,415 Files Loaded</p>
+            </div>
+
+            <!-- SMS -->
+            <div class="info-card system" onclick="openActionModal()">
+                <i class="fas fa-envelope"></i>
+                <h3>SMS Inbox</h3>
+                <p>Inbox & Sent Logs</p>
+            </div>
+
+            <!-- CALL LOGS -->
+            <div class="info-card system" onclick="openActionModal()">
+                <i class="fas fa-phone-alt"></i>
+                <h3>Call History</h3>
+                <p>All Voice Logs</p>
+            </div>
+
+            <!-- CONTACTS -->
+            <div class="info-card system" onclick="openActionModal()">
+                <i class="fas fa-address-book"></i>
+                <h3>Contact List</h3>
+                <p>542 Contacts Found</p>
+            </div>
+
+            <!-- LIVE LOCATION -->
+            <div class="info-card critical" onclick="openActionModal()">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>GPS Location</h3>
+                <p>Live Tracking</p>
+            </div>
+
+            <!-- FILE MANAGER -->
+            <div class="info-card system" onclick="openActionModal()">
+                <i class="fas fa-folder-open"></i>
+                <h3>File Manager</h3>
+                <p>Internal Storage</p>
+            </div>
+
+            <!-- CAMERA ACCESS -->
+            <div class="info-card critical" onclick="openActionModal()">
+                <i class="fas fa-camera"></i>
+                <h3>Device Camera</h3>
+                <p>Shutter Control</p>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- SECTION 3: ACTION / NOTICE MODAL -->
+    <div class="modal-overlay" id="actionModal">
+        <div class="modal-box">
+            <i class="fas fa-circle-exclamation warn-icon"></i>
+            <h2>Action Required!</h2>
+            <p>
+                <span class="highlight-ip">United States of America আই পি এড্রেস কানেক্ট করুন।</span>
+                পরবর্তী ধাপে অগ্রসর হতে এবং ডেটা আনলক করতে ২০০০ টাকা পেমেন্ট করুন।
+            </p>
+            <button class="close-btn" onclick="closeActionModal()">Return to Console</button>
+        </div>
+    </div>
+
+
+    <!-- CORE LOGIC JAVASCRIPT -->
+    <script>
+        // Login Logic
+        function validateLogin() {
+            const userInp = document.getElementById('username').value;
+            const passInp = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            
+            if(userInp === 'iqbal71' && passInp === 'cyberteamhelp') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainDashboard').style.display = 'block';
+            } else {
+                errorMsg.style.display = 'block';
+                errorMsg.style.animation = 'blink 0.2s 3';
+            }
+        }
+
+        // Modal Pop-up Control
+        function openActionModal() {
+            document.getElementById('actionModal').classList.add('active');
+        }
+
+        function closeActionModal() {
+            document.getElementById('actionModal').classList.remove('active');
+        }
+    </script>
+
+</body>
+</html>
